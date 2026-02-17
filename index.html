@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Chat</title>
+
+    <!-- React & ReactDOM (Development Version) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Styling */
+        :root {
+            --primary-color: #4F46E5;
+            /* Indigo */
+            --primary-light: #818CF8;
+            --bg-gradient-start: #E0E7FF;
+            --bg-gradient-end: #F3F4F6;
+            --chat-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-secondary: #6B7280;
+            --bubble-self: #4F46E5;
+            --bubble-other: #F3F4F6;
+            --text-self: #FFFFFF;
+            --text-other: #1F2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #root {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            /* Mobile full height */
+            background: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            .app-container {
+                height: 85vh;
+                border-radius: 20px;
+            }
+        }
+
+        /* Login Screen */
+        .login-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            background: white;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            margin-bottom: 1rem;
+        }
+
+        .login-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .login-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        .login-btn:hover {
+            background-color: #4338CA;
+        }
+
+        /* Chat Interface */
+        .chat-header {
+            padding: 16px 20px;
+            background: white;
+            border-bottom: 1px solid #F3F4F6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .header-title {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .header-status {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #FAFAFA;
+        }
+
+        .message {
+            max-width: 80%;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.self {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .message.other {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 0.9375rem;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.self .message-bubble {
+            background-color: var(--bubble-self);
+            color: var(--text-self);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.other .message-bubble {
+            background-color: var(--bubble-other);
+            color: var(--text-other);
+            border-bottom-left-radius: 4px;
+        }
+
+        .teacher-bubble {
+            background-color: #FCD34D !important;
+            /* Amber-300 */
+            color: #1F2937 !important;
+            border: 1px solid #F59E0B;
+        }
+
+        .message-info {
+            font-size: 0.75rem;
+            margin-top: 4px;
+            color: #9CA3AF;
+            margin-left: 4px;
+            margin-right: 4px;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #F3F4F6;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #E5E7EB;
+            border-radius: 24px;
+            font-size: 0.9375rem;
+            outline: none;
+            background: #F9FAFB;
+        }
+
+        .chat-input:focus {
+            background: white;
+            border-color: var(--primary-light);
+        }
+
+        .send-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .send-icon {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Components ---
+
+        const Login = ({ onJoin }) => {
+            const [name, setName] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (name.trim()) {
+                    onJoin(name.trim());
+                }
+            };
+
+            return (
+                <div className="login-screen">
+                    <div className="login-title">Join the Classroom</div>
+                    <form onSubmit={handleSubmit} style={{ width: '100%' }}>
+                        <input
+                            type="text"
+                            className="login-input"
+                            placeholder="Enter your name (e.g., student, teacher)..."
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            autoFocus
+                        />
+                        <button type="submit" className="login-btn">
+                            Join Class
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        const Message = ({ msg, isSelf }) => {
+            // Simple logic to detect teacher
+            const isTeacher = msg.user.toLowerCase().startsWith('mr.') ||
+                msg.user.toLowerCase().startsWith('ms.') ||
+                msg.user.toLowerCase().startsWith('mrs.') ||
+                msg.user.toLowerCase().includes('teacher');
+
+            return (
+                <div className={`message ${isSelf ? 'self' : 'other'}`}>
+                    <div className={`message-bubble ${isTeacher ? 'teacher-bubble' : ''}`}>
+                        {msg.text}
+                    </div>
+                    <div className="message-info">
+                        {!isSelf && <span style={{ fontWeight: 600, marginRight: 6 }}>{msg.user} {isTeacher && '🎓'}</span>}
+                        {msg.time}
+                    </div>
+                </div>
+            );
+        };
+
+        const Chat = ({ user }) => {
+            const [messages, setMessages] = useState([
+                { id: 1, user: 'System', text: 'Welcome to the classroom chat! Please introduce yourself.', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+            ]);
+            const [inputText, setInputText] = useState('');
+            const messagesEndRef = useRef(null);
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [messages]);
+
+            const handleSend = (e) => {
+                e.preventDefault();
+                if (!inputText.trim()) return;
+
+                const newMessage = {
+                    id: Date.now(),
+                    user: user,
+                    text: inputText.trim(),
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+
+                setMessages(prev => [...prev, newMessage]);
+                setInputText('');
+            };
+
+            return (
+                <>
+                    <div className="chat-header">
+                        <span className="header-title">📚 Classroom Channel</span>
+                        <span className="header-status">Logged in as <b>{user}</b></span>
+                    </div>
+
+                    <div className="chat-messages">
+                        {messages.map(msg => (
+                            <Message
+                                key={msg.id}
+                                msg={msg}
+                                isSelf={msg.user === user}
+                            />
+                        ))}
+                        <div ref={messagesEndRef} />
+                    </div>
+
+                    <form className="chat-input-area" onSubmit={handleSend}>
+                        <input
+                            type="text"
+                            className="chat-input"
+                            placeholder="Type a message to the class..."
+                            value={inputText}
+                            onChange={(e) => setInputText(e.target.value)}
+                        />
+                        <button type="submit" className="send-btn" aria-label="Send">
+                            <svg className="send-icon" viewBox="0 0 24 24">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </form>
+                </>
+            );
+        };
+
+        const App = () => {
+            const [user, setUser] = useState(null);
+
+            return (
+                <div className="app-container">
+                    {!user ? (
+                        <Login onJoin={setUser} />
+                    ) : (
+                        <Chat user={user} />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
